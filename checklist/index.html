@@ -16,6 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans',Arial,sans-serif;overflow-x:clip}
 .cond{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
 .mono{font-family:'IBM Plex Mono',monospace}
+@media print{body{background:#fff}.sheet{box-shadow:none;max-width:none;padding:0}.tabs,.go,.msg,.pad button{display:none!important}tr,.sign{break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -120,8 +121,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex San
     <div class="pad"><div><span>Signature * (sign with your finger)</span><button type="button" id="clr">Clear</button></div><canvas id="sig" aria-label="Signature pad"></canvas></div>
   </div>
   <label class="agree"><input type="checkbox" class="bx" id="agree"><span id="agreeText">I confirm the above.</span></label>
+  <button class="go" id="keep" type="button" style="margin-bottom:10px;background:#fff;color:var(--navy);border:2px solid var(--navy)">Save a copy for your records (PDF)</button>
   <button class="go" id="go" type="button">Submit checklist</button>
   <div class="msg" id="msg" role="status"></div>
+  
   <div class="end"><span><b>Sound Floors LLC</b> · 11012 Canyon Road E. Ste 8-392, Puyallup, WA 98373 · (253) 271-7135</span><span id="foot" class="mono"></span></div>
 </section>
 </main>
@@ -129,7 +132,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex San
 <script>
 {
 const DATA = {"precon": {"key": "precon", "form": "SF-QC-01", "h1": "Pre-Con Checklist", "sub": "Plan it now, pour it right. Review at the pre-construction meeting with your PM and superintendent.", "fields": ["SF Job #", "Project", "General Contractor", "Site Address", "Project Manager", "Superintendent", "Target Pour Date(s)"], "sections": [{"t": "Scheduling & Communication", "by": null, "items": ["Pour request emailed to production@soundfloorstoday.com at least 21 days before desired date", "Written date confirmation received from Sound Floors", "Pour areas, units, and levels marked on plans and sent to Sound Floors", "Site contact named for day of install"]}, {"t": "Scope & Specs", "by": null, "items": ["Specified sound mat, gypsum thickness, and rated assembly (UL / STC / IIC) confirmed", "Areas not receiving underlayment identified for pour stops / bulkheads (by others)", "Tubs and shower pans: set before pour, or areas to be blocked out", "Drywall may run below finished floor height; preferred, as it avoids fire caulking"]}, {"t": "Site Logistics", "by": null, "items": ["Staging area identified (sand is usually delivered the day before)", "Truck access, gates, drive lanes, and hose path to each pour level planned", "20 GPM water within 200 ft of building, or metered fire hydrant per city/county", "Temporary power and lighting planned for pour areas, stairwells, and hallways"]}, {"t": "Building Conditions", "by": null, "items": ["Building dried in before pour; windows and openings closed or covered", "Pour areas at 50\u00b0F or above before, during, and after pour until dry", "Heat planned for cold weather; ventilation planned for drying"]}, {"t": "Expectations", "by": null, "items": ["Areas 100% ready on crew arrival; if not, crew will leave and additional mobilization fees may apply", "All penetrations final; no coring or cutting after pour", "No fasteners driven through installed mat or underlayment", "Areas cleared and cleaned by others; no sweeping compounds"]}, {"t": "After the Pour", "by": null, "items": ["Poured areas protected from traffic, trades, and material loading until crew gives the OK", "Heat and ventilation maintained until fully dry", "Poured floors protected from water, leaks, and weather", "Floor coverings installed only after moisture testing per flooring manufacturer"]}], "signTitle": "Pre-Con Sign-Off", "signText": "We confirm these items have been reviewed and agreed to for this project.", "signers": ["GC Project Manager", "Superintendent", "Sound Floors Rep"]}, "prepour": {"key": "prepour", "form": "SF-QC-02", "h1": "GC Pre-Pour Checklist", "sub": "Gypsum concrete underlayment & sound control systems. Complete every item and return signed before your scheduled pour date.", "fields": ["SF Job #", "Project", "General Contractor", "Site Address", "Superintendent", "Scheduled Pour Date(s)", "Super Phone / Email", "Building / Levels / Units", "Approx. Square Footage", "Sound Mat / Assembly Spec", "Gypsum Thickness"], "sections": [{"t": "Scheduling & Communication", "by": null, "items": ["Pour request emailed to production@soundfloorstoday.com at least 21 days before desired date", "Written date confirmation received from Sound Floors", "Pour areas, units, and levels marked on plans and sent to Sound Floors", "Specified sound mat, gypsum thickness, and rated assembly (UL / STC / IIC) confirmed", "Site contact named for day of install"]}, {"t": "Jobsite Ready on Crew Arrival", "by": null, "items": ["All pour and mat areas 100% ready when crew arrives", "Site contact on site at arrival for access and walkthrough", "Other trades out of pour and mat areas for the day", "Areas cleared and cleaned by others, not left for our crew", "Understood: if areas are not ready, crew will leave and additional mobilization fees may apply"]}, {"t": "Subfloor & Framing", "by": null, "items": ["Subfloor sheathing fully fastened; loose, damaged, or squeaky panels repaired", "Framing and shear inspections complete and signed off", "Subfloor dry, with no standing water or saturated sheathing", "Floors clear of all materials, tools, fasteners, and debris", "Floors broom swept clean; no sweeping compounds (prevents bonding)"]}, {"t": "MEP & Rough-Ins", "by": null, "items": ["Plumbing, electrical, low voltage, HVAC, and fire sprinkler rough-ins complete in pour areas", "All in-floor rough-in inspections signed off", "All floor penetrations in final location, with no planned coring or cutting after pour", "Toilet flanges, floor drains, and floor boxes set to finished pour height", "Tubs and shower pans set, or areas blocked out as directed"]}, {"t": "Sound Control Prep", "by": "Mat by Sound Floors", "items": ["Mat areas dry, clean, and free of fasteners, debris, and protrusions", "Drywall may run below finished floor height; preferred, as it avoids fire caulking", "Perimeter walls, columns, and penetrations accessible for isolation strip", "Once installed, mat protected from foot traffic, materials, and punctures until poured", "No fasteners driven through installed mat or underlayment"]}, {"t": "Leak Prevention", "by": "By others", "items": ["Pour stops / bulkheads installed at areas not receiving underlayment", "Voids, cracks, gaps, and penetrations sealed", "Stairwells, chases, shafts, and floor openings blocked or sealed", "Toilet flanges, tub drains, and floor drains sealed or protected"]}, {"t": "Building Conditions", "by": null, "items": ["Building dried in; windows and exterior openings closed or covered", "Pour areas at 50\u00b0F or above before, during, and after pour until dry", "Heat provided in cold weather; ventilation planned for drying", "Lighting in pour areas, stairwells, and hallways", "Temporary power available"]}, {"t": "Staging, Access & Water", "by": null, "items": ["Staging area cleared of materials and vehicles the day before pour (sand is usually delivered the day before)", "Truck and equipment access clear; gates and drive lanes open", "Clear hose path from staging to each pour level", "20 GPM water supply within 200 ft of building, or metered fire hydrant access per city/county requirements"]}, {"t": "After the Pour", "by": null, "items": ["Poured areas protected from traffic, other trades, and material loading until crew gives the OK", "Heat and ventilation maintained until fully dry", "Poured floors protected from water, leaks, and weather", "Floor coverings installed only after moisture testing per flooring manufacturer"]}], "signTitle": "General Contractor Sign-Off", "signText": "By signing below, I confirm that the areas listed above have been reviewed and will be fully ready for the Sound Floors crew on the scheduled date.", "signers": ["Superintendent", "Sound Floors Rep"]}, "contact": {"addr": "11012 Canyon Road E. Ste 8-392, Puyallup, WA 98373", "phone": "(253) 271-7135", "email": "production@soundfloorstoday.com", "web": "soundfloorstoday.com"}};
-const ENDPOINT = "https://formsubmit.co/production@soundfloorstoday.com";
+const ENDPOINT = "e5c8a86dafd65d762998db5dcb94c4d4";
 const KEY = ["production@soundfloorstoday.com","21 days","50°F or above","20 GPM","200 ft","100% ready","additional mobilization fees may apply","no sweeping compounds","not receiving underlayment","below finished floor height","preferred"];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bold = t => { let h = esc(t); KEY.forEach(k => { h = h.split(esc(k)).join("<b>"+esc(k)+"</b>"); }); return h; };
@@ -163,7 +166,7 @@ function render(){
   $("msg").style.display = "none";
   if (sent) { try { localStorage.removeItem("sf-" + cur.form); localStorage.removeItem("sf-pending"); } catch(e){} }
   restore();
-  if (sent) { show("Thank you! Sound Floors production has your checklist, and a copy was emailed to you. Questions? (253) 271-7135."); $("msg").scrollIntoView({block:"center"}); }
+  if (sent) { show("Thank you! Sound Floors production has your checklist, and a copy of your answers was emailed to you. Questions? (253) 271-7135."); $("msg").scrollIntoView({block:"center"}); }
 }
 // Yes and N/A are exclusive per row
 document.addEventListener("change", e => {
@@ -219,26 +222,23 @@ $("go").addEventListener("click", async () => {
   if (!ENDPOINT || ENDPOINT.startsWith("__")) return show("Preview only: submitting is turned on once this page is published.", true);
   $("go").disabled = true; show("Sending…");
   try {
+    const stamp = new Date().toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short"});
+    data["Signature"] = `Signed on screen by ${data["Signed by"]}, ${stamp}`;
     const f = document.createElement("form");
-    f.method = "POST"; f.action = ENDPOINT; f.enctype = "multipart/form-data"; f.style.display = "none";
+    f.method = "POST"; f.action = "https://formsubmit.co/" + ENDPOINT; f.style.display = "none";
     const add = (k, v) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); };
     Object.entries(data).forEach(([k,v]) => add(k, v));
     add("_subject", `${cur.h1}: ${data["Project"] || "project"} (${data["Company"]})`);
     add("_replyto", data["Email"]); add("_cc", data["Email"]); add("_template", "table"); add("_captcha", "false");
     add("_next", location.href.split("#")[0] + "#sent-" + (cur.key === "precon" ? "pre-con" : "pre-pour"));
-    try {
-      const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-      const fi = document.createElement("input"); fi.type = "file"; fi.name = "attachment";
-      const dt = new DataTransfer(); dt.items.add(new File([blob], "signature.png", {type:"image/png"})); fi.files = dt.files; f.appendChild(fi);
-    } catch (e) { add("Signature", "Signed on screen (image could not be attached on this device)"); }
     document.body.appendChild(f);
-    try { localStorage.setItem("sf-pending", cur.form); } catch(e){}
     f.submit();
   } catch (e) {
     $("go").disabled = false;
     show("That didn't send. Check your signal and tap Submit again, or call (253) 271-7135.", true);
   }
 });
+$("keep").addEventListener("click", () => window.print());
 
 window.addEventListener("hashchange", render);
 render();
